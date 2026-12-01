@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wardstone</title>
+<meta name="description" content="Watch an abstract interpreter enclose every state of a program, step by step.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 14V4h2v2h2V4h4v2h2V4h2v10z' fill='%237d2430'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <svg class="crest" viewBox="0 0 64 64" aria-hidden="true"><path d="M8 58V20h8v8h8v-8h16v8h8v-8h8v38z"/><circle cx="32" cy="44" r="7"/><path d="M32 4v10M27 9h10" class="cross"/></svg>
+  <div>
+    <h1>Wardstone</h1>
+    <p>A survey of every state a program can reach. Pegs are states seen in sampled runs; the ward is what the analysis proves encloses all of them.</p>
+  </div>
+</header>
+<main>
+  <section class="script" aria-labelledby="h-script">
+    <h2 id="h-script">The charter</h2>
+    <label class="field">Example <select id="example"></select></label>
+    <label class="field" for="source">Program</label>
+    <textarea id="source" rows="12" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+    <p id="message" role="status"></p>
+    <p class="hint">Integers only: <code>int</code>, <code>while</code>, <code>if</code>, <code>assert</code>, <code>assume</code>, <code>input(a, b)</code>.</p>
+    <div class="row">
+      <label class="field">Domain <select id="domain"><option value="octagon">octagons</option><option value="interval">intervals</option></select></label>
+      <label class="field">Widen after <select id="delay"><option>0</option><option selected>1</option><option>2</option><option>4</option></select></label>
+      <label class="field">Narrowing <select id="narrow"><option>0</option><option>1</option><option selected>2</option></select></label>
+    </div>
+    <h3>Findings</h3>
+    <ul id="findings"></ul>
+  </section>
+  <section class="survey" aria-labelledby="h-survey">
+    <h2 id="h-survey">The survey</h2>
+    <p id="sentence" aria-live="polite"></p>
+    <div class="controls">
+      <button id="first" type="button">Start</button>
+      <button id="prev" type="button">Back</button>
+      <button id="play" type="button">Play</button>
+      <button id="next" type="button">Next</button>
+      <button id="last" type="button">End</button>
+      <span id="count"></span>
+    </div>
+    <label class="slide"><span class="sr">Step</span><input id="step" type="range" min="0" max="0" value="0"></label>
+    <div class="sheets">
+      <figure>
+        <svg id="chart" viewBox="0 0 344 344" role="img" aria-label="States at the selected point: sampled pegs and the enclosing ward"></svg>
+        <figcaption>
+          <span>At <b id="where"></b></span>
+          <label>across <select id="axis-x"></select></label>
+          <label>up <select id="axis-y"></select></label>
+        </figcaption>
+        <p class="key"><i class="k-ward"></i>ward now <i class="k-old"></i>ward before <i class="k-peg"></i>peg</p>
+        <table><caption>Walls of the ward</caption><tbody id="bounds"></tbody></table>
+      </figure>
+      <figure>
+        <svg id="plan" viewBox="0 0 344 344" role="group" aria-label="Control-flow plan"></svg>
+        <figcaption>Choose a room to see its ward. Crenellated rooms are loop heads, where widening happens.</figcaption>
+      </figure>
+    </div>
+  </section>
+  <section class="records" aria-labelledby="h-rec">
+    <h2 id="h-rec">Records of the full tool</h2>
+    <p>The survey above runs a small TypeScript analyser in this page. These reports were recorded from the C++ analyser, which handles C with pointers, memory, floating point and calls.</p>
+    <div id="reports"></div>
+  </section>
+</main>
+<footer><p><a href="https://github.com/VideoGameOutlaw/wardstone">Source and documentation</a></p></footer>
+<script type="module" src="dist/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,239 @@
+[
+ {
+  "name": "bug_deep_guard.c",
+  "source": "int main(void) {\n  int x = __wardstone_int(0, 1000000), y = __wardstone_int(0, 1000000);\n  int a[10] = {0};\n  if (x == 41733) if (y == x + 7) a[y - 41730] = 1;\n  return a[0];\n}\n",
+  "checks": 13,
+  "proved": 12,
+  "alarms": [
+   {
+    "kind": "out-of-bounds",
+    "verdict": "witnessed",
+    "file": "bug_deep_guard.c",
+    "line": 4,
+    "col": 36,
+    "cwe": 119,
+    "message": "access outside the bounds of an object",
+    "detail": "index 10 into an array of 10",
+    "path": [
+     "line 4: (x == 41733) is true",
+     "line 4: (y == (x + 7)) is true"
+    ],
+    "facts": [
+     "witness inputs: 41733 41740"
+    ],
+    "necessary": [
+     "input at line 2 in 41733",
+     "input at line 2 in 41740"
+    ],
+    "witness": [
+     41733,
+     41740
+    ]
+   }
+  ],
+  "certificate": "Numeric certificate accepted."
+ },
+ {
+  "name": "bug_uninit_array.c",
+  "source": "int main(void) {\n  int a[200], n = __wardstone_int(0, 150);\n  for (int i = 0; i < n; i++) a[i] = i;\n  return a[180];\n}\n",
+  "checks": 18,
+  "proved": 17,
+  "alarms": [
+   {
+    "kind": "uninitialised-read",
+    "verdict": "witnessed",
+    "file": "bug_uninit_array.c",
+    "line": 4,
+    "col": 11,
+    "cwe": 457,
+    "message": "read of an uninitialised value",
+    "detail": "the memory may be uninitialised",
+    "path": [
+     "line 3: (i < n) is false"
+    ],
+    "facts": [
+     "witness inputs: 0"
+    ],
+    "necessary": [
+     "input at line 2 in [0, 150]"
+    ],
+    "witness": [
+     0
+    ]
+   }
+  ],
+  "certificate": "Numeric certificate accepted."
+ },
+ {
+  "name": "safe_symbolic_heap.c",
+  "source": "#include <stdlib.h>\nint main(void) {\n  int n = __wardstone_int(1, 1000);\n  int *p = malloc(n * sizeof(int));\n  if (!p) return 1;\n  for (int i = 0; i < n; i++) p[i] = i;\n  int last = 0;\n  for (int i = 0; i < n; i++) last = p[i];\n  free(p);\n  return last > 100;\n}\n",
+  "checks": 31,
+  "proved": 31,
+  "alarms": [],
+  "certificate": "Numeric certificate accepted."
+ },
+ {
+  "name": "safe_bubble_sort.c",
+  "source": "int main(void) {\n  int a[8], n = 8;\n  for (int i = 0; i < n; i++) a[i] = __wardstone_int(0, 99);\n  for (int i = 0; i < n - 1; i++)\n    for (int j = 0; j < n - 1 - i; j++)\n      if (a[j] > a[j + 1]) { int t = a[j]; a[j] = a[j + 1]; a[j + 1] = t; }\n  return a[0];\n}\n",
+  "checks": 75,
+  "proved": 75,
+  "alarms": [],
+  "certificate": "Numeric certificate accepted."
+ },
+ {
+  "name": "bug_use_after_free.c",
+  "source": "#include <stdlib.h>\nint main(void) {\n  int *p = malloc(4);\n  if (!p) return 1;\n  *p = 1;\n  free(p);\n  return *p;\n}\n",
+  "checks": 17,
+  "proved": 16,
+  "alarms": [
+   {
+    "kind": "dangling-pointer",
+    "verdict": "witnessed",
+    "file": "bug_use_after_free.c",
+    "line": 7,
+    "col": 10,
+    "cwe": 416,
+    "message": "use of an object whose lifetime has ended",
+    "detail": "'heap@3' no longer exists",
+    "path": [
+     "line 4: p is true"
+    ],
+    "facts": [
+     "p = {&heap@3}",
+     "witness inputs: none needed"
+    ],
+    "necessary": [],
+    "witness": []
+   }
+  ],
+  "certificate": "Numeric certificate accepted."
+ },
+ {
+  "name": "bug_unterminated.c",
+  "source": "#include <string.h>\nint main(void) {\n  char b[4];\n  strncpy(b, \"wardstone\", 4);\n  return (int)strlen(b);\n}\n",
+  "checks": 5,
+  "proved": 4,
+  "alarms": [
+   {
+    "kind": "out-of-bounds",
+    "verdict": "witnessed",
+    "file": "bug_unterminated.c",
+    "line": 5,
+    "col": 21,
+    "cwe": 119,
+    "message": "access outside the bounds of an object",
+    "detail": "the string may not be terminated inside its object",
+    "path": [],
+    "facts": [
+     "witness inputs: none needed"
+    ],
+    "necessary": [],
+    "witness": []
+   }
+  ],
+  "certificate": "Numeric certificate accepted."
+ },
+ {
+  "name": "safe_binary_search.c",
+  "source": "int main(void) {\n  int a[64];\n  for (int i = 0; i < 64; i++) a[i] = 3 * i;\n  int key = __wardstone_int(0, 200), lo = 0, hi = 63, found = -1;\n  while (lo <= hi) {\n    int mid = lo + (hi - lo) / 2;\n    if (a[mid] == key) { found = mid; break; }\n    if (a[mid] < key) lo = mid + 1; else hi = mid - 1;\n  }\n  return found >= 0;\n}\n",
+  "checks": 44,
+  "proved": 44,
+  "alarms": [],
+  "certificate": "Numeric certificate REJECTED."
+ },
+ {
+  "name": "bug_assert.c",
+  "source": "#include <assert.h>\nint main(void) {\n  int x = __wardstone_int(0, 10);\n  int y = x * x;\n  assert(y < 100);\n  return y;\n}\n",
+  "checks": 6,
+  "proved": 5,
+  "alarms": [
+   {
+    "kind": "assertion",
+    "verdict": "witnessed",
+    "file": "bug_assert.c",
+    "line": 5,
+    "col": 3,
+    "cwe": 617,
+    "message": "assertion may fail",
+    "detail": "cannot prove ((y < 100) != 0)",
+    "path": [],
+    "facts": [
+     "witness inputs: 10"
+    ],
+    "necessary": [
+     "input at line 3 in [0, 10]"
+    ],
+    "witness": [
+     10
+    ]
+   }
+  ],
+  "certificate": "Numeric certificate accepted."
+ },
+ {
+  "name": "safe_struct_copy.c",
+  "source": "struct in { int x, y; };\nstruct s { char tag; struct in q; unsigned b : 3; int c : 5; double d; };\nstruct s mk(int v) { struct s r = {'a', {v, v + 1}, 5, -3, 1.5}; return r; }\nint main(void) {\n  struct s a = mk(4), b;\n  b = a;\n  b.b += 1;\n  b.c--;\n  __wardstone_check(b.q.y == 5 && b.b == 6 && b.c == -4 && b.tag == 'a');\n  return 0;\n}\n",
+  "checks": 69,
+  "proved": 69,
+  "alarms": [
+   {
+    "kind": "unreachable",
+    "verdict": "note",
+    "file": "safe_struct_copy.c",
+    "line": 9,
+    "col": 57,
+    "cwe": 561,
+    "message": "code is never reached",
+    "detail": "",
+    "path": [],
+    "facts": [],
+    "necessary": [],
+    "witness": null
+   }
+  ],
+  "certificate": "Numeric certificate accepted."
+ },
+ {
+  "name": "bug_scope.c",
+  "source": "int main(void) {\n  int *p = 0;\n  for (int i = 0; i < 2; i++) {\n    int x = i;\n    if (p) return *p;\n    p = &x;\n  }\n  return 0;\n}\n",
+  "checks": 10,
+  "proved": 9,
+  "alarms": [
+   {
+    "kind": "dangling-pointer",
+    "verdict": "definite",
+    "file": "bug_scope.c",
+    "line": 5,
+    "col": 19,
+    "cwe": 416,
+    "message": "use of an object whose lifetime has ended",
+    "detail": "'a variable out of scope' no longer exists",
+    "path": [
+     "line 3: (i < 2) is true",
+     "line 5: p is true"
+    ],
+    "facts": [
+     "p = {&a variable out of scope}",
+     "witness inputs: none needed"
+    ],
+    "necessary": [],
+    "witness": []
+   },
+   {
+    "kind": "unreachable",
+    "verdict": "note",
+    "file": "bug_scope.c",
+    "line": 3,
+    "col": 3,
+    "cwe": 561,
+    "message": "code is never reached",
+    "detail": "",
+    "path": [],
+    "facts": [],
+    "necessary": [],
+    "witness": null
+   }
+  ],
+  "certificate": "Numeric certificate accepted."
+ }
+]

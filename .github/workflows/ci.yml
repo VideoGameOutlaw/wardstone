@@ -1,0 +1,48 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, cxx: g++, flags: "" }
+          - { os: ubuntu-24.04, cxx: clang++, flags: "" }
+          - { os: macos-15, cxx: clang++, flags: "" }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -B build -DCMAKE_CXX_COMPILER=${{ matrix.cxx }} -DCMAKE_CXX_FLAGS="${{ matrix.flags }}"
+      - run: cmake --build build -j 4
+      - run: ctest --test-dir build --output-on-failure
+      - run: python3 tests/clang_diff.py build/wardstone build/diff 300
+      - run: build/wardstone fuzz --seed 50000 --count 10000
+  sanitizers:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-sanitize-recover=all"
+      - run: cmake --build build -j 4
+      - run: build/unit
+      - run: python3 tests/suite.py build/wardstone
+      - run: python3 tests/parse_fuzz.py build/wardstone 600
+      - run: build/wardstone fuzz --seed 9000 --count 800
+  web:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - run: npm install --no-save @playwright/test@1.65.0
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test -c tests/playwright.config.ts

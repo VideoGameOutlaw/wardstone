@@ -1,0 +1,462 @@
+[
+ {
+  "name": "Two counters",
+  "text": "int n = input(0, 20);\nint i = 0;\nint j = 0;\nwhile (i < n) {\n  i = i + 1;\n  j = j + 1;\n}\nassert(i == j);\nassert(j <= 20);\n",
+  "interval": {
+   "n": {
+    "lo": "0",
+    "hi": "20",
+    "undef": false
+   },
+   "i": {
+    "lo": "0",
+    "hi": "20",
+    "undef": false
+   },
+   "j": {
+    "lo": "0",
+    "hi": "20",
+    "undef": false
+   }
+  },
+  "octagon": {
+   "n": {
+    "lo": "0",
+    "hi": "20",
+    "undef": false
+   },
+   "i": {
+    "lo": "0",
+    "hi": "20",
+    "undef": false
+   },
+   "j": {
+    "lo": "0",
+    "hi": "20",
+    "undef": false
+   }
+  }
+ },
+ {
+  "name": "A simple loop",
+  "text": "int x = 0;\nwhile (x < 40) {\n  x = x + 3;\n}\nassert(x >= 40);\nassert(x <= 42);\n",
+  "interval": {
+   "x": {
+    "lo": "40",
+    "hi": "42",
+    "undef": false
+   }
+  },
+  "octagon": {
+   "x": {
+    "lo": "40",
+    "hi": "42",
+    "undef": false
+   }
+  }
+ },
+ {
+  "name": "Meeting in the middle",
+  "text": "int lo = 0;\nint hi = input(0, 60);\nwhile (lo < hi) {\n  lo = lo + 1;\n  hi = hi - 1;\n}\nassert(lo - hi <= 1);\nassert(lo + hi <= 60);\n",
+  "interval": {
+   "lo": {
+    "lo": "0",
+    "hi": "60",
+    "undef": false
+   },
+   "hi": {
+    "lo": "0",
+    "hi": "60",
+    "undef": false
+   }
+  },
+  "octagon": {
+   "lo": {
+    "lo": "0",
+    "hi": "30",
+    "undef": false
+   },
+   "hi": {
+    "lo": "0",
+    "hi": "30",
+    "undef": false
+   }
+  }
+ },
+ {
+  "name": "Absolute difference",
+  "text": "int a = input(-50, 50);\nint b = input(-50, 50);\nint d = 0;\nif (a < b) {\n  d = b - a;\n} else {\n  d = a - b;\n}\nassert(d >= 0);\nassert(d <= 100);\n",
+  "interval": {
+   "a": {
+    "lo": "-50",
+    "hi": "50",
+    "undef": false
+   },
+   "b": {
+    "lo": "-50",
+    "hi": "50",
+    "undef": false
+   },
+   "d": {
+    "lo": "0",
+    "hi": "100",
+    "undef": false
+   }
+  },
+  "octagon": {
+   "a": {
+    "lo": "-50",
+    "hi": "50",
+    "undef": false
+   },
+   "b": {
+    "lo": "-50",
+    "hi": "50",
+    "undef": false
+   },
+   "d": {
+    "lo": "0",
+    "hi": "100",
+    "undef": false
+   }
+  }
+ },
+ {
+  "name": "A real overflow",
+  "text": "int x = 1;\nint k = input(0, 40);\nwhile (k > 0) {\n  x = x * 2;\n  k = k - 1;\n}\n",
+  "interval": {
+   "x": {
+    "lo": "1",
+    "hi": "2147483647",
+    "undef": false
+   },
+   "k": {
+    "lo": "0",
+    "hi": "0",
+    "undef": false
+   }
+  },
+  "octagon": {
+   "x": {
+    "lo": "1",
+    "hi": "2147483647",
+    "undef": false
+   },
+   "k": {
+    "lo": "0",
+    "hi": "0",
+    "undef": false
+   }
+  }
+ },
+ {
+  "name": "Division guarded too late",
+  "text": "int n = input(-5, 5);\nint q = 100 / (n - 3);\nif (n > 0) {\n  q = q / n;\n}\n",
+  "interval": {
+   "n": {
+    "lo": "-5",
+    "hi": "5",
+    "undef": false
+   },
+   "q": {
+    "lo": "-100",
+    "hi": "100",
+    "undef": false
+   }
+  },
+  "octagon": {
+   "n": {
+    "lo": "-5",
+    "hi": "5",
+    "undef": false
+   },
+   "q": {
+    "lo": "-100",
+    "hi": "100",
+    "undef": false
+   }
+  }
+ },
+ {
+  "name": "Nested loops",
+  "text": "int n = 12;\nint i = 0;\nint j = 0;\nwhile (i < n) {\n  j = i;\n  while (j < n) {\n    j = j + 1;\n  }\n  assert(j >= i);\n  i = i + 1;\n}\nassert(i == 12);\n",
+  "interval": {
+   "n": {
+    "lo": "12",
+    "hi": "12",
+    "undef": false
+   },
+   "i": {
+    "lo": "12",
+    "hi": "12",
+    "undef": false
+   },
+   "j": {
+    "lo": "0",
+    "hi": "12",
+    "undef": false
+   }
+  },
+  "octagon": {
+   "n": {
+    "lo": "12",
+    "hi": "12",
+    "undef": false
+   },
+   "i": {
+    "lo": "12",
+    "hi": "12",
+    "undef": false
+   },
+   "j": {
+    "lo": "12",
+    "hi": "12",
+    "undef": false
+   }
+  }
+ },
+ {
+  "name": "straight",
+  "text": "int a = input(2, 9);\nint b = a * 3 - 4;\nint c = b / 2;\nint d = b % 5;\n",
+  "interval": {
+   "a": {
+    "lo": "2",
+    "hi": "9",
+    "undef": false
+   },
+   "b": {
+    "lo": "2",
+    "hi": "23",
+    "undef": false
+   },
+   "c": {
+    "lo": "1",
+    "hi": "11",
+    "undef": false
+   },
+   "d": {
+    "lo": "0",
+    "hi": "4",
+    "undef": false
+   }
+  },
+  "octagon": {
+   "a": {
+    "lo": "2",
+    "hi": "9",
+    "undef": false
+   },
+   "b": {
+    "lo": "2",
+    "hi": "23",
+    "undef": false
+   },
+   "c": {
+    "lo": "1",
+    "hi": "11",
+    "undef": false
+   },
+   "d": {
+    "lo": "0",
+    "hi": "4",
+    "undef": false
+   }
+  }
+ },
+ {
+  "name": "down",
+  "text": "int n = input(0, 100);\nwhile (n > 0) { n = n - 1; }\n",
+  "interval": {
+   "n": {
+    "lo": "0",
+    "hi": "0",
+    "undef": false
+   }
+  },
+  "octagon": {
+   "n": {
+    "lo": "0",
+    "hi": "0",
+    "undef": false
+   }
+  }
+ },
+ {
+  "name": "branch",
+  "text": "int x = input(-20, 20);\nint y = 0;\nif (x >= 0) { y = x; } else { y = -x; }\n",
+  "interval": {
+   "x": {
+    "lo": "-20",
+    "hi": "20",
+    "undef": false
+   },
+   "y": {
+    "lo": "0",
+    "hi": "20",
+    "undef": false
+   }
+  },
+  "octagon": {
+   "x": {
+    "lo": "-20",
+    "hi": "20",
+    "undef": false
+   },
+   "y": {
+    "lo": "0",
+    "hi": "20",
+    "undef": false
+   }
+  }
+ },
+ {
+  "name": "assume",
+  "text": "int x = input(-100, 100);\nint y = input(-100, 100);\nassume(x + y <= 10);\nassume(x - y >= 3);\nassume(y >= 0);\n",
+  "interval": {
+   "x": {
+    "lo": "-97",
+    "hi": "100",
+    "undef": false
+   },
+   "y": {
+    "lo": "0",
+    "hi": "97",
+    "undef": false
+   }
+  },
+  "octagon": {
+   "x": {
+    "lo": "3",
+    "hi": "10",
+    "undef": false
+   },
+   "y": {
+    "lo": "0",
+    "hi": "3",
+    "undef": false
+   }
+  }
+ },
+ {
+  "name": "guard",
+  "text": "int x = input(0, 1000);\nint y = 0;\nif (x * 2 < 30) { y = x + 1; }\n",
+  "interval": {
+   "x": {
+    "lo": "0",
+    "hi": "1000",
+    "undef": false
+   },
+   "y": {
+    "lo": "0",
+    "hi": "15",
+    "undef": false
+   }
+  },
+  "octagon": {
+   "x": {
+    "lo": "0",
+    "hi": "1000",
+    "undef": false
+   },
+   "y": {
+    "lo": "0",
+    "hi": "15",
+    "undef": false
+   }
+  }
+ },
+ {
+  "name": "two loops",
+  "text": "int i = 0;\nwhile (i < 10) { i = i + 1; }\nint j = i;\nwhile (j < 25) { j = j + 4; }\n",
+  "interval": {
+   "i": {
+    "lo": "10",
+    "hi": "10",
+    "undef": false
+   },
+   "j": {
+    "lo": "25",
+    "hi": "28",
+    "undef": false
+   }
+  },
+  "octagon": {
+   "i": {
+    "lo": "10",
+    "hi": "10",
+    "undef": false
+   },
+   "j": {
+    "lo": "25",
+    "hi": "28",
+    "undef": false
+   }
+  }
+ },
+ {
+  "name": "neq",
+  "text": "int i = 0;\nwhile (i != 10) { i = i + 1; }\n",
+  "interval": {
+   "i": {
+    "lo": "10",
+    "hi": "10",
+    "undef": false
+   }
+  },
+  "octagon": {
+   "i": {
+    "lo": "10",
+    "hi": "10",
+    "undef": false
+   }
+  }
+ },
+ {
+  "name": "negative",
+  "text": "int a = input(-9, -2);\nint b = a / 2;\nint c = a % 3;\nint d = a * a;\n",
+  "interval": {
+   "a": {
+    "lo": "-9",
+    "hi": "-2",
+    "undef": false
+   },
+   "b": {
+    "lo": "-4",
+    "hi": "-1",
+    "undef": false
+   },
+   "c": {
+    "lo": "-2",
+    "hi": "0",
+    "undef": false
+   },
+   "d": {
+    "lo": "4",
+    "hi": "81",
+    "undef": false
+   }
+  },
+  "octagon": {
+   "a": {
+    "lo": "-9",
+    "hi": "-2",
+    "undef": false
+   },
+   "b": {
+    "lo": "-4",
+    "hi": "-1",
+    "undef": false
+   },
+   "c": {
+    "lo": "-2",
+    "hi": "0",
+    "undef": false
+   },
+   "d": {
+    "lo": "4",
+    "hi": "81",
+    "undef": false
+   }
+  }
+ }
+]
