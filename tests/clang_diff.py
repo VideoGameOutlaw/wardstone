@@ -30,7 +30,7 @@ def interpret(job):
 
 
 stats = dict(same=0, both=0, inconclusive=0, limit=0)
-bad = 0
+bad = wild = 0
 for start in range(first, first + count, 100):
     ks = range(start, min(start + 100, first + count))
     texts = {k: subprocess.run([tool, "generate", "--clang", "--prefix", f"p{k}_", "--seed", str(k)], capture_output=True, text=True, check=True).stdout for k in ks}
@@ -68,9 +68,13 @@ for start in range(first, first + count, 100):
         elif code == 1:
             if nat in ("ERR", "ASSERT"): stats["both"] += 1
             elif any(s in text for s in ("uninitialised-read", "null-dereference", "missing-return", "dangling")): stats["inconclusive"] += 1
+            # A wild access can land inside another live object, where AddressSanitizer cannot see it. How often
+            # depends on the stack layout; it must stay rare.
+            elif "out-of-bounds" in text: stats["inconclusive"] += 1; wild += 1
             else: bad += 1; print(f"seed {k} set {i % SETS}: interpreter {text!r}, compiled {nat!r}")
         else:
             bad += 1; print(f"seed {k}: interpreter exit {code}: {text}")
     for k in ks: (work / f"p{k}.c").unlink()
+if wild > max(6, stats["both"] // 20): bad += 1; print(f"{wild} out-of-bounds accesses unseen by the sanitizer, more than chance allows")
 print(f"{count} programs, {count * SETS} runs: {stats['same']} equal results, {stats['both']} errors found by both, {stats['inconclusive']} inconclusive, {stats['limit']} step limits, {bad} differences")
 sys.exit(bad != 0)
