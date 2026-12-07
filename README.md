@@ -23,14 +23,16 @@ The analyser and checker are C++20 and use only the standard library.
 
 ```sh
 cmake -B build && cmake --build build -j 4
-build/wardstone analyse tests/suite/bug_deep_guard.c --search 3000
+build/wardstone analyse tests/suite/bug_deep_guard.c --search 3000 --explain
 ```
+
+The guard in this file needs two exact inputs. `--explain` computes the necessary conditions of the alarm, and the search uses them to find the witness (`41733 41740`); with `--search 3000` alone the alarm is still reported, as possible, with 0 witnessed.
 
 Without CMake: `scripts/build.sh build`.
 
 | Command | Purpose |
 |---|---|
-| `analyse FILE` | Report alarms. `--format text\|json\|sarif\|html`, `--search N` to look for witnesses, `--explain` |
+| `analyse FILE` | Report alarms. `--format text\|json\|sarif\|html`, `--search N` to look for witnesses, `--explain` to add path and necessary conditions (which also guide the search) |
 | `explain FILE` | Path, values, necessary conditions and witness of each alarm; `--line N` |
 | `invariants FILE` | The invariant of every block; `--function F`, `--json` |
 | `certificate FILE`, `check-certificate FILE` | Write and verify a certificate |
